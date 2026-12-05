@@ -34,6 +34,7 @@ export default function LoginForm(props:FormProps) {
     const showError = (message: string) => {
       setTitleDialog(message);
       setShowDialog(true);
+      setIsLoading(false);
     };
 
     const cpf = cpfLogin.replace(/\D/g, "");
@@ -67,11 +68,9 @@ export default function LoginForm(props:FormProps) {
       await setCookies({name: "token", value: token});
       await setCookies({name: "userName", value: user.name});
       await setCookies({name: "partner", value: user.client?.fantasyName ?? ""});
-      window.location.href = "/";
+      window.location.replace("/");
     } catch {
       showError("Não foi possível concluir o login. Tente novamente. Se o problema persistir, entre em contato com o suporte.");
-    } finally {
-      setIsLoading(false);
     }
   }
 
