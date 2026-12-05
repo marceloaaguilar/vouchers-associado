@@ -155,7 +155,7 @@ export default function Home() {
                         <Card key={voucher.voucher.partner.id} className="bg-white border border-gray-200 shadow-lg w-72 mx-auto lg:my-6" >
                         <CardHeader>
                             <div className="py-6 px-6 rounded-lg w-full h-full justify-center flex">
-                                <Image className="xl:w-36 h-36 object-contain md:w-96 rounded-3xl lg:bg-white" width={350} height={350} src={`https://sistema.exclusivepass.com.br/api/files/${voucher.voucher.partner.logo}`} alt="" />
+                                <Image className="xl:w-36 h-36 object-contain md:w-96 rounded-3xl lg:bg-white" width={350} height={350} src={`${process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/+$/, "")}/files/${voucher.voucher.partner.logo}`} alt="" />
                             </div>
                             <p>{voucher.voucher.partner.fantasyName}</p>
                             <CardDescription >{voucher.voucher.description}</CardDescription>

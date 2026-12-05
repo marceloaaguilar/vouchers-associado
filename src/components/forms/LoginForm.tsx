@@ -12,6 +12,7 @@ import { Label } from "@/components/ui/label"
 import { useState } from "react";
 import { FormProps } from "@/lib/interfaces";
 import { sendRequest } from "@/lib/sendRequest";
+import { validateAccessToken } from "@/lib/auth";
 import DialogMessage from "../dialogs/Dialog";
 import setCookies from "../CookiesManagement"
 import { TicketPercent } from "lucide-react";
@@ -27,26 +28,50 @@ export default function LoginForm(props:FormProps) {
   const [isLoading, setIsLoading] = useState<boolean>(false);
 
   const handleLogin = async () => {
-
+    if (isLoading) return;
     setShowDialog(false);
 
-    if (cpfLogin && password) {
-      setIsLoading(true);
-      const response = await sendRequest({data: {cpf: cpfLogin.replace(/\D/g, ""), password: password}, endpoint: "/auth/member/login", method: "POST"});
+    const showError = (message: string) => {
+      setTitleDialog(message);
+      setShowDialog(true);
+    };
+
+    const cpf = cpfLogin.replace(/\D/g, "");
+    if (cpf.length !== 11 || !password.trim()) {
+      showError("Informe um CPF com 11 dígitos e sua senha.");
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+      const response = await sendRequest({data: {cpf, password}, endpoint: "/auth/member/login", method: "POST", timeout: 15000});
       if (response.error) {
-        setShowDialog(true);
-        setIsLoading(false);
-        setTitleDialog(response.message);
+        showError(typeof response.message === "string" && response.message.trim()
+          ? response.message
+          : "Não foi possível fazer login. Verifique sua conexão e tente novamente.");
         return;
       }
 
-      if (response.headers && response.data && response.data.user) {
-        await setCookies({name:"token", value: response.headers["access-token"]});
-        await setCookies({name:"userName", value: response.data.user.name});
-        await setCookies({name:"partner", value: (response.data.user.client && response.data.user.client.fantasyName)});
-        window.location.href = "/";
+      const token = response.headers?.["access-token"];
+      const user = response.data?.user;
+      if (typeof token !== "string" || !token.trim() || typeof user?.name !== "string") {
+        showError("Não foi possível iniciar sua sessão. A resposta de autenticação está incompleta. Entre em contato com o suporte.");
+        return;
       }
 
+      if (!await validateAccessToken(token)) {
+        showError("Não foi possível validar sua sessão. Tente novamente. Se o problema persistir, entre em contato com o suporte.");
+        return;
+      }
+
+      await setCookies({name: "token", value: token});
+      await setCookies({name: "userName", value: user.name});
+      await setCookies({name: "partner", value: user.client?.fantasyName ?? ""});
+      window.location.href = "/";
+    } catch {
+      showError("Não foi possível concluir o login. Tente novamente. Se o problema persistir, entre em contato com o suporte.");
+    } finally {
+      setIsLoading(false);
     }
   }
 

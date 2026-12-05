@@ -1,19 +1,21 @@
 import type { NextConfig } from "next";
 
-const nextConfig: NextConfig = {
-};
+const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
+const imageBaseUrl = apiBaseUrl
+  ? new URL(`${apiBaseUrl.replace(/\/+$/, "")}/files/`)
+  : undefined;
 
-module.exports = {
+const nextConfig: NextConfig = {
   images: {
-    remotePatterns: [
+    remotePatterns: imageBaseUrl ? [
       {
-        protocol: 'https',
-        hostname: 'sistema.exclusivepass.com.br',
-        port: '',
-        pathname: '/api/files/**',
+        protocol: imageBaseUrl.protocol.replace(':', '') as 'http' | 'https',
+        hostname: imageBaseUrl.hostname,
+        port: imageBaseUrl.port,
+        pathname: `${imageBaseUrl.pathname}**`,
         search: '',
       },
-    ],
+    ] : [],
   },
 }
 

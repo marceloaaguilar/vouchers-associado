@@ -10,8 +10,11 @@ export async function validateSession(): Promise<boolean> {
   const sessionCookie = cookiesUser.get('token');
   if (!sessionCookie) return false
 
+  return validateAccessToken(sessionCookie.value);
+}
+
+export async function validateAccessToken(accessToken: string): Promise<boolean> {
   try {
-    const accessToken = sessionCookie.value;
     const { exp: expires } = await openAccessToken(accessToken);
     const currentDate = new Date().getTime();
     return (expires as number) * 1000 > currentDate;

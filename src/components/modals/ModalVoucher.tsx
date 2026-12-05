@@ -60,7 +60,7 @@ export default function ModalVoucher({ isOpen, onClose, voucher, logoPartner, to
                         {voucher?
                             <>
                                 <div className="flex justify-center">
-                                    <Image className="xl:w-24 h-24 object-contain md:w-96 rounded-3xl lg:bg-white" width={350} height={350} src={`https://sistema.exclusivepass.com.br/api/files/${logoPartner}`} alt="" />
+                                    <Image className="xl:w-24 h-24 object-contain md:w-96 rounded-3xl lg:bg-white" width={350} height={350} src={`${process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/+$/, "")}/files/${logoPartner}`} alt="" />
                                 </div>
                                 <h3 className="text-3xl font-normal text-black-500 dark:text-black-400 my-2">{voucher.title}</h3>
                                 <p className="mt-2 font-normal text-gray-800 dark:text-gray-800">{voucher.description}</p>

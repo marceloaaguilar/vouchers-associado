@@ -7,15 +7,17 @@ interface SendRequestParams {
     endpoint: string,
     headers?:  AxiosRequestConfig['headers'];
     method: HttpMethod
+    timeout?: number
   }
 
-export const sendRequest = async ({data, headers, endpoint, method}:SendRequestParams) => { 
+export const sendRequest = async ({data, headers, endpoint, method, timeout}:SendRequestParams) => {
 
     try{
         const response = await httpClient(`${endpoint}`, {
             data,
             headers,
             method,
+            timeout,
           })
 
           return {
